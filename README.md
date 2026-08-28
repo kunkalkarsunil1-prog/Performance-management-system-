@@ -9,6 +9,7 @@ Repository: [kunkalkarsunil1-prog/Performance-management-system-](https://github
 - Browser Supabase client: `src/lib/supabaseClient.ts`
 - Server Supabase client (`@supabase/ssr` + cookies): `src/lib/supabaseServer.ts`
 - PMS types (`Goal`, `Appraisal`, `Profile`): `src/types/pms.ts`
+- 18 demo people (local, no database): `src/data/demoEmployees.ts` and `/people`
 - Env template: `.env.example` (copy to `.env.local`)
 
 ## Setup
