@@ -2,6 +2,8 @@
 
 A Chrome-desktop web app for goals, appraisals, and reporting lines. Built with Next.js (App Router), TypeScript, Tailwind CSS, and Supabase.
 
+Repository: [kunkalkarsunil1-prog/Performance-management-system-](https://github.com/kunkalkarsunil1-prog/Performance-management-system-.git)
+
 ## What’s in this slice
 
 - Browser Supabase client: `src/lib/supabaseClient.ts`
