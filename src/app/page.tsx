@@ -4,17 +4,20 @@ import { DEMO_PROFILES } from "@/data/demoEmployees";
 
 const entities = [
   {
-    name: "Goal",
+    name: "Goals",
+    href: "/goals",
     fields: "title, status, approval_status",
     note: "Employee objectives awaiting manager approval.",
   },
   {
-    name: "Appraisal",
+    name: "Appraisals",
+    href: "/appraisals",
     fields: "self_rating, manager_rating, status",
     note: "Cycle-based reviews with 1–5 ratings and written feedback.",
   },
   {
-    name: "Profile",
+    name: "People",
+    href: "/people",
     fields: "role, department, manager_id",
     note: "Employees and managers linked through reporting lines.",
   },
@@ -38,12 +41,8 @@ export default function Home() {
           </h2>
           <p className="mt-3 text-base leading-7 text-slate-600">
             {DEMO_PROFILES.length} demo people are loaded locally (
-            {managers} managers, {employees} employees) so you can browse
-            reporting lines without Supabase.{" "}
-            <Link href="/people" className="font-medium text-slate-900 underline">
-              Open the people directory
-            </Link>
-            .
+            {managers} managers, {employees} employees). Tap a card below or
+            use the menu to open People, Goals, and Appraisals.
           </p>
         </section>
 
@@ -52,7 +51,7 @@ export default function Home() {
             Environment
           </h3>
           <p className="mt-2 text-sm text-slate-600">
-            Demo people do not need keys. Add{" "}
+            Demo records do not need keys. Add{" "}
             <code className="font-mono text-slate-800">
               NEXT_PUBLIC_SUPABASE_URL
             </code>{" "}
@@ -84,13 +83,14 @@ export default function Home() {
 
         <section>
           <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-            Core entities
+            Open a section
           </h3>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             {entities.map((entity) => (
-              <article
+              <Link
                 key={entity.name}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                href={entity.href}
+                className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-400 hover:shadow"
               >
                 <h4 className="text-base font-semibold text-slate-900">
                   {entity.name}
@@ -101,7 +101,10 @@ export default function Home() {
                 <p className="mt-3 text-sm leading-6 text-slate-600">
                   {entity.note}
                 </p>
-              </article>
+                <p className="mt-4 text-sm font-medium text-indigo-700">
+                  Open →
+                </p>
+              </Link>
             ))}
           </div>
         </section>

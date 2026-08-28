@@ -1,5 +1,12 @@
 import Link from "next/link";
 
+const navItems = [
+  { href: "/", label: "Overview" },
+  { href: "/people", label: "People" },
+  { href: "/goals", label: "Goals" },
+  { href: "/appraisals", label: "Appraisals" },
+];
+
 export function AppHeader({
   envReady,
 }: {
@@ -17,19 +24,16 @@ export function AppHeader({
           </Link>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <nav className="flex gap-1 text-sm">
-            <Link
-              href="/"
-              className="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-            >
-              Overview
-            </Link>
-            <Link
-              href="/people"
-              className="rounded-md px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-            >
-              People
-            </Link>
+          <nav className="flex flex-wrap gap-1 text-sm">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="rounded-md px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
           <span
             className={`rounded-full px-3 py-1 text-xs font-medium ${
