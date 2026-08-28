@@ -30,3 +30,16 @@ npm run dev -- --port 43123
 ```
 
 Open [http://127.0.0.1:43123](http://127.0.0.1:43123).
+
+## Deploy on Vercel
+
+This is a standard Next.js App Router app (`npm run build` / `npm start`). Production build succeeds without calling Supabase until those clients are used.
+
+In the Vercel project, add:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+Those values must be present at **build** time because they are public Next.js env vars.
+
+From this Cursor conversation, use **Reconnect to Vercel** / **Publish** so the project is linked and deployed. You can also import the GitHub repo in the Vercel dashboard after the code is on GitHub.
