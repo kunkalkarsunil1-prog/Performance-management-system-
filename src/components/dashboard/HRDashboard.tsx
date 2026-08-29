@@ -9,6 +9,7 @@ import {
   Search,
   Users,
 } from "lucide-react";
+import { HRActionCenter } from "@/components/dashboard/HRActionCenter";
 import {
   HR_EMPLOYEES,
   REVIEW_CYCLE_NAME,
@@ -30,10 +31,11 @@ function stageStyles(status: ReviewStage) {
   return "bg-slate-100 text-slate-700";
 }
 
-export function HRDashboard() {
+export function HRDashboard({ actorName }: { actorName: string }) {
   const [query, setQuery] = useState("");
   const [department, setDepartment] = useState<DepartmentFilter>("All");
   const [rows, setRows] = useState<HREmployeeRow[]>(HR_EMPLOYEES);
+  const [selectedId, setSelectedId] = useState("emp-06");
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -85,11 +87,17 @@ export function HRDashboard() {
           Executive dashboard
         </h2>
         <p className="mt-2 max-w-2xl text-sm text-slate-600">
-          Headcount, Q3 review progress, and goal completion for{" "}
-          {HR_EMPLOYEES.length} demo employees. Data is local until Supabase is
-          connected.
+          Assign tasks, rate people, and watch live progress across all{" "}
+          {HR_EMPLOYEES.length} employees. Changes sync to the employee workspace
+          in this browser.
         </p>
       </div>
+
+      <HRActionCenter
+        selectedId={selectedId}
+        onSelect={setSelectedId}
+        actorName={actorName}
+      />
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <OverviewCard
@@ -210,7 +218,15 @@ export function HRDashboard() {
                     className="border-b border-slate-100 last:border-0"
                   >
                     <td className="px-4 py-3 font-medium text-slate-900">
-                      {row.name}
+                      <button
+                        type="button"
+                        onClick={() => setSelectedId(row.id)}
+                        className={`text-left hover:underline ${
+                          selectedId === row.id ? "text-indigo-700" : ""
+                        }`}
+                      >
+                        {row.name}
+                      </button>
                     </td>
                     <td className="px-4 py-3 text-slate-700">{row.role}</td>
                     <td className="px-4 py-3 text-slate-700">

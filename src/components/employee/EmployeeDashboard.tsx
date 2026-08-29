@@ -1,15 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { CheckSquare, LayoutDashboard, LogOut, Users } from "lucide-react";
+import { CheckCircle2, Clock, LayoutDashboard, LogOut, Star, Users } from "lucide-react";
 import { logoutAction } from "@/app/actions/auth";
 import { DEMO_PROFILES } from "@/data/demoEmployees";
-import { HR_EMPLOYEES } from "@/data/hrEmployees";
-import {
-  appraisalForEmployee,
-  goalsForEmployee,
-} from "@/data/demoPerformance";
-import type { GoalStatus } from "@/types/pms";
+import { updateTaskProgress } from "@/lib/pmsStore";
+import { usePmsStore } from "@/lib/usePmsStore";
+import type { TaskProgressStatus } from "@/types/pms";
 
 function initials(name: string) {
   return name
@@ -20,7 +17,11 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-const TRACKERS: GoalStatus[] = ["Not Started", "In Progress", "Achieved"];
+const STATUSES: TaskProgressStatus[] = [
+  "Not Started",
+  "In Progress",
+  "Completed",
+];
 
 export function EmployeeDashboard({
   currentUserId,
@@ -31,28 +32,18 @@ export function EmployeeDashboard({
 }) {
   const [selectedId, setSelectedId] = useState<string | "all">(currentUserId);
 
+  const { tasks, feedback, ready } = usePmsStore();
+  const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
+
   const selectedProfile =
     selectedId === "all"
       ? null
       : DEMO_PROFILES.find((profile) => profile.id === selectedId) ?? null;
 
-  const goals =
-    selectedId === "all"
-      ? DEMO_PROFILES.flatMap((profile) => goalsForEmployee(profile.id))
-      : goalsForEmployee(selectedId);
-
-  const counts = {
-    "Not Started": goals.filter((g) => g.status === "Not Started").length,
-      "In Progress": goals.filter((g) => g.status === "In Progress").length,
-    Achieved: goals.filter((g) => g.status === "Achieved").length,
-  };
-
-  const hrRow = selectedProfile
-    ? HR_EMPLOYEES.find((row) => row.id === selectedProfile.id)
-    : null;
-  const appraisal = selectedProfile
-    ? appraisalForEmployee(selectedProfile.id)
-    : undefined;
+  const focusId = selectedId === "all" ? currentUserId : selectedId;
+  const myTasks = tasks.filter((task) => task.employee_id === focusId);
+  const myFeedback = feedback.find((item) => item.employee_id === focusId);
+  const canEdit = focusId === currentUserId;
 
   return (
     <div className="flex min-h-screen bg-slate-100">
@@ -128,138 +119,160 @@ export function EmployeeDashboard({
       <main className="flex-1 overflow-auto px-8 py-8">
         <div className="mb-6 flex items-center gap-2 text-slate-500">
           <LayoutDashboard className="h-4 w-4" />
-          <span className="text-sm">Performance</span>
+          <span className="text-sm">
+            {canEdit ? "My workspace" : "Employee scorecard"}
+            {ready ? "" : " · loading"}
+          </span>
         </div>
 
-        {selectedId === "all" ? (
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              All employees
-            </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              {DEMO_PROFILES.length} people in the demo directory. Select a name
-              in the sidebar to open an individual scorecard.
-            </p>
-            <div className="mt-6 grid grid-cols-3 gap-4">
-              {TRACKERS.map((status) => (
-                <article
-                  key={status}
-                  className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-                >
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    {status}
-                  </p>
-                  <p className="mt-2 text-3xl font-semibold">{counts[status]}</p>
-                  <p className="mt-1 text-sm text-slate-500">goals</p>
-                </article>
-              ))}
-            </div>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {selectedId === "all"
+            ? currentUserName
+            : (selectedProfile?.full_name ?? currentUserName)}
+        </h1>
+        <p className="mt-1 text-sm text-slate-600">
+          {canEdit
+            ? "Tasks assigned to you by HR. Update status and add notes."
+            : "Read-only view of this person’s assigned work."}
+        </p>
+
+        <section className="mt-6 grid grid-cols-3 gap-4">
+          {STATUSES.map((status) => (
+            <article
+              key={status}
+              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-semibold">{status}</p>
+                {status === "Completed" ? (
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                ) : (
+                  <Clock className="h-4 w-4 text-slate-400" />
+                )}
+              </div>
+              <p className="mt-2 text-3xl font-semibold">
+                {myTasks.filter((task) => task.status === status).length}
+              </p>
+            </article>
+          ))}
+        </section>
+
+        <section className="mt-8 rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="border-b border-slate-200 px-5 py-4">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+              Assigned tasks
+            </h2>
           </div>
-        ) : selectedProfile ? (
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              {selectedProfile.full_name}
-            </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              {selectedProfile.role} · {selectedProfile.department}
+          {myTasks.length === 0 ? (
+            <p className="px-5 py-8 text-sm text-slate-500">
+              No tasks assigned yet.
             </p>
-
-            <section className="mt-6 grid grid-cols-4 gap-4">
-              <Metric
-                label="Goal progress"
-                value={`${hrRow?.goalsCompleted ?? 0}/${hrRow?.goalsTotal ?? 0}`}
-              />
-              <Metric
-                label="Review status"
-                value={hrRow?.reviewStatus ?? "—"}
-              />
-              <Metric label="Manager" value={hrRow?.managerName ?? "—"} />
-              <Metric
-                label="1-to-1 appraisal"
-                value={appraisal?.status ?? "Not started"}
-              />
-            </section>
-
-            <section className="mt-8">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-                Goal trackers
-              </h2>
-              <div className="mt-4 grid grid-cols-3 gap-4">
-                {TRACKERS.map((status) => (
-                  <article
-                    key={status}
-                    className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-                  >
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm font-semibold text-slate-800">
-                        {status}
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {myTasks.map((task) => (
+                <li key={task.id} className="px-5 py-4">
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <p className="font-medium text-slate-900">{task.title}</p>
+                      <p className="mt-1 text-sm text-slate-600">
+                        {task.description}
                       </p>
-                      <CheckSquare className="h-4 w-4 text-slate-400" />
+                      <p className="mt-1 text-xs text-slate-500">
+                        Due {task.due_date} · {task.priority} · Assigned by{" "}
+                        {task.assigned_by}
+                      </p>
                     </div>
-                    <p className="mt-3 text-3xl font-semibold">
-                      {goals.filter((g) => g.status === status).length}
-                    </p>
-                    <ul className="mt-3 space-y-2 text-sm text-slate-600">
-                      {goals
-                        .filter((g) => g.status === status)
-                        .map((goal) => (
-                          <li key={goal.id}>{goal.title}</li>
+                    {canEdit ? (
+                      <select
+                        value={task.status}
+                        onChange={(event) =>
+                          updateTaskProgress(
+                            task.id,
+                            event.target.value as TaskProgressStatus,
+                            noteDrafts[task.id] ?? task.progress_notes,
+                          )
+                        }
+                        className="rounded-lg border border-slate-200 px-2 py-1 text-sm"
+                      >
+                        {STATUSES.map((status) => (
+                          <option key={status}>{status}</option>
                         ))}
-                      {goals.filter((g) => g.status === status).length === 0 ? (
-                        <li className="text-slate-400">None</li>
-                      ) : null}
-                    </ul>
-                  </article>
+                      </select>
+                    ) : (
+                      <span className="text-sm font-medium">{task.status}</span>
+                    )}
+                  </div>
+                  {canEdit ? (
+                    <div className="mt-3 flex gap-2">
+                      <input
+                        value={noteDrafts[task.id] ?? task.progress_notes}
+                        onChange={(event) =>
+                          setNoteDrafts((current) => ({
+                            ...current,
+                            [task.id]: event.target.value,
+                          }))
+                        }
+                        placeholder="Progress notes"
+                        className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateTaskProgress(
+                            task.id,
+                            task.status,
+                            noteDrafts[task.id] ?? task.progress_notes,
+                          )
+                        }
+                        className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white"
+                      >
+                        Save note
+                      </button>
+                    </div>
+                  ) : task.progress_notes ? (
+                    <p className="mt-2 text-sm text-slate-600">
+                      {task.progress_notes}
+                    </p>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="mt-8 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex items-center gap-2">
+            <Star className="h-4 w-4 text-amber-500" />
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+              HR rating & feedback
+            </h2>
+          </div>
+          {myFeedback ? (
+            <div className="mt-4">
+              <div className="flex gap-1">
+                {([1, 2, 3, 4, 5] as const).map((value) => (
+                  <Star
+                    key={value}
+                    className={`h-6 w-6 ${
+                      value <= myFeedback.rating
+                        ? "fill-amber-400 text-amber-400"
+                        : "text-slate-300"
+                    }`}
+                  />
                 ))}
               </div>
-            </section>
-
-            <section className="mt-8 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-                1-to-1 appraisal status
-              </h2>
-              {appraisal ? (
-                <dl className="mt-4 grid grid-cols-3 gap-4 text-sm">
-                  <div>
-                    <dt className="text-slate-500">Cycle</dt>
-                    <dd className="mt-1 font-medium">{appraisal.cycle_id}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-slate-500">Self rating</dt>
-                    <dd className="mt-1 font-medium">{appraisal.self_rating} / 5</dd>
-                  </div>
-                  <div>
-                    <dt className="text-slate-500">Manager rating</dt>
-                    <dd className="mt-1 font-medium">
-                      {appraisal.manager_rating ?? "Pending"}
-                    </dd>
-                  </div>
-                  <div className="col-span-3">
-                    <dt className="text-slate-500">Self feedback</dt>
-                    <dd className="mt-1">{appraisal.self_feedback}</dd>
-                  </div>
-                </dl>
-              ) : (
-                <p className="mt-3 text-sm text-slate-600">
-                  No 1-to-1 appraisal has been opened for this employee in the
-                  current cycle.
-                </p>
-              )}
-            </section>
-          </div>
-        ) : null}
+              <p className="mt-3 text-sm text-slate-700">{myFeedback.comment}</p>
+              <p className="mt-2 text-xs text-slate-500">
+                From {myFeedback.given_by}
+              </p>
+            </div>
+          ) : (
+            <p className="mt-3 text-sm text-slate-600">
+              HR has not published a rating for this person yet.
+            </p>
+          )}
+        </section>
       </main>
     </div>
-  );
-}
-
-function Metric({ label, value }: { label: string; value: string }) {
-  return (
-    <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-        {label}
-      </p>
-      <p className="mt-2 text-lg font-semibold text-slate-900">{value}</p>
-    </article>
   );
 }

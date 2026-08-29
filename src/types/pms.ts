@@ -43,3 +43,33 @@ export interface Profile {
   department: string;
   manager_id: string | null;
 }
+
+export type TaskPriority = "Low" | "Medium" | "High";
+
+export type TaskProgressStatus = "Not Started" | "In Progress" | "Completed";
+
+export interface AssignedTask {
+  id: string;
+  employee_id: string;
+  title: string;
+  description: string;
+  due_date: string;
+  priority: TaskPriority;
+  status: TaskProgressStatus;
+  progress_notes: string;
+  assigned_by: string;
+  updated_at: string;
+}
+
+export interface HrFeedback {
+  employee_id: string;
+  rating: Rating;
+  comment: string;
+  given_by: string;
+  updated_at: string;
+}
+
+export interface PmsStoreState {
+  tasks: AssignedTask[];
+  feedback: HrFeedback[];
+}
