@@ -106,8 +106,8 @@ export const DEMO_PROFILES: Profile[] = [
     full_name: "Tomás Silva",
     email: "tomas.silva@example.com",
     role: "Employee",
-    department: "Product",
-    manager_id: "emp-05",
+    department: "Marketing",
+    manager_id: "emp-19",
   },
   {
     id: "emp-13",
@@ -115,8 +115,8 @@ export const DEMO_PROFILES: Profile[] = [
     full_name: "Hannah Brooks",
     email: "hannah.brooks@example.com",
     role: "Employee",
-    department: "Product",
-    manager_id: "emp-02",
+    department: "Marketing",
+    manager_id: "emp-19",
   },
   {
     id: "emp-14",
@@ -162,6 +162,24 @@ export const DEMO_PROFILES: Profile[] = [
     role: "Employee",
     department: "Finance",
     manager_id: "emp-03",
+  },
+  {
+    id: "emp-19",
+    auth_user_id: "auth-19",
+    full_name: "Jordan Blake",
+    email: "jordan.blake@example.com",
+    role: "Manager",
+    department: "Marketing",
+    manager_id: null,
+  },
+  {
+    id: "emp-20",
+    auth_user_id: "auth-20",
+    full_name: "Sam Patel",
+    email: "sam.patel@example.com",
+    role: "Employee",
+    department: "Marketing",
+    manager_id: "emp-19",
   },
 ];
 

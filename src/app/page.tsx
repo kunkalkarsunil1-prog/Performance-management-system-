@@ -16,10 +16,10 @@ const entities = [
     note: "Cycle-based reviews with 1–5 ratings and written feedback.",
   },
   {
-    name: "People",
-    href: "/people",
-    fields: "role, department, manager_id",
-    note: "Employees and managers linked through reporting lines.",
+    name: "HR dashboard",
+    href: "/hr",
+    fields: "headcount, reviews, goals",
+    note: "Executive overview, department filters, and the 20-person directory.",
   },
 ];
 
@@ -42,7 +42,7 @@ export default function Home() {
           <p className="mt-3 text-base leading-7 text-slate-600">
             {DEMO_PROFILES.length} demo people are loaded locally (
             {managers} managers, {employees} employees). Tap a card below or
-            use the menu to open People, Goals, and Appraisals.
+            use the menu to open HR, People, Goals, and Appraisals.
           </p>
         </section>
 
