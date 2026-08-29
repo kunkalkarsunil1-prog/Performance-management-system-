@@ -91,7 +91,7 @@ export function HRDashboard() {
         </p>
       </div>
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-4 gap-4">
         <OverviewCard
           icon={<Users className="h-5 w-5" />}
           label="Total headcount"
@@ -119,7 +119,7 @@ export function HRDashboard() {
       </section>
 
       <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-center justify-between gap-4">
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
               Department performance
@@ -146,7 +146,7 @@ export function HRDashboard() {
           </div>
         </div>
 
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
+        <div className="mt-6 grid grid-cols-3 gap-4">
           <StageMeter
             label="Self-Appraisal Pending"
             count={stages.selfPending}
@@ -169,11 +169,11 @@ export function HRDashboard() {
       </section>
 
       <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center justify-between gap-4 border-b border-slate-200 px-5 py-4">
           <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
             Employee directory
           </h3>
-          <label className="relative block w-full sm:max-w-xs">
+          <label className="relative block w-80">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="search"

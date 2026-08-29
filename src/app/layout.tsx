@@ -1,5 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { AppShell } from "@/components/AppShell";
+import { isSupabaseConfigured } from "@/lib/env";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,14 +20,19 @@ export const metadata: Metadata = {
     "Set goals, complete appraisals, and review team performance in one place.",
 };
 
+export const viewport: Viewport = {
+  width: 1440,
+  initialScale: 1,
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900">
-        {children}
+      <body className="min-h-full bg-slate-100 text-slate-900">
+        <AppShell envReady={isSupabaseConfigured()}>{children}</AppShell>
       </body>
     </html>
   );
