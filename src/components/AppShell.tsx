@@ -4,15 +4,16 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BarChart3,
-  ClipboardList,
   LayoutDashboard,
+  LogOut,
   Target,
   Users,
+  ClipboardList,
 } from "lucide-react";
+import { logoutAction } from "@/app/actions/auth";
 
 const navItems = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/hr-dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/people", label: "People", icon: Users },
   { href: "/goals", label: "Goals", icon: Target },
   { href: "/appraisals", label: "Appraisals", icon: ClipboardList },
@@ -20,10 +21,10 @@ const navItems = [
 
 export function AppShell({
   children,
-  envReady,
+  userName,
 }: {
   children: ReactNode;
-  envReady: boolean;
+  userName: string;
 }) {
   const pathname = usePathname();
 
@@ -34,16 +35,11 @@ export function AppShell({
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
             PMS
           </p>
-          <p className="mt-1 text-base font-semibold text-white">
-            Performance
-          </p>
+          <p className="mt-1 text-base font-semibold text-white">HR Admin</p>
         </div>
         <nav className="flex flex-1 flex-col gap-1 p-3">
           {navItems.map((item) => {
-            const active =
-              item.href === "/"
-                ? pathname === "/" || pathname === "/hr"
-                : pathname.startsWith(item.href);
+            const active = pathname.startsWith(item.href);
             const Icon = item.icon;
             return (
               <Link
@@ -61,12 +57,16 @@ export function AppShell({
             );
           })}
         </nav>
-        <div className="border-t border-slate-800 px-4 py-4 text-xs text-slate-400">
-          <div className="flex items-center gap-2">
-            <BarChart3 className="h-4 w-4" />
-            {envReady ? "Supabase connected" : "Desktop demo mode"}
-          </div>
-        </div>
+        <form action={logoutAction} className="border-t border-slate-800 p-3">
+          <p className="px-2 pb-2 text-xs text-slate-400">{userName}</p>
+          <button
+            type="submit"
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-slate-800 hover:text-white"
+          >
+            <LogOut className="h-4 w-4" />
+            Log out
+          </button>
+        </form>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-8">

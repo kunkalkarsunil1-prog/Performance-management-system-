@@ -206,3 +206,43 @@ export const DEMO_APPRAISALS: Appraisal[] = [
 export function personName(userId: string) {
   return getProfileById(userId)?.full_name ?? userId;
 }
+
+export function goalsForEmployee(userId: string): Goal[] {
+  const owned = DEMO_GOALS.filter((goal) => goal.user_id === userId);
+  if (owned.length > 0) {
+    return owned;
+  }
+  return [
+    {
+      id: `goal-fallback-a-${userId}`,
+      user_id: userId,
+      title: "Complete assigned Q3 objectives",
+      description: "Track delivery against the agreed performance plan.",
+      status: "In Progress",
+      approval_status: "Approved",
+      created_at: "2026-04-01T09:00:00.000Z",
+    },
+    {
+      id: `goal-fallback-b-${userId}`,
+      user_id: userId,
+      title: "Document process improvements",
+      description: "Capture one improvement for the next cycle.",
+      status: "Not Started",
+      approval_status: "Pending",
+      created_at: "2026-05-01T09:00:00.000Z",
+    },
+    {
+      id: `goal-fallback-c-${userId}`,
+      user_id: userId,
+      title: "Close prior-cycle carryover work",
+      description: "Finish remaining items marked from H1.",
+      status: "Achieved",
+      approval_status: "Approved",
+      created_at: "2026-02-01T09:00:00.000Z",
+    },
+  ];
+}
+
+export function appraisalForEmployee(employeeId: string): Appraisal | undefined {
+  return DEMO_APPRAISALS.find((row) => row.employee_id === employeeId);
+}

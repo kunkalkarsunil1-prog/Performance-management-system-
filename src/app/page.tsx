@@ -1,5 +1,5 @@
-import { HRDashboard } from "@/components/dashboard/HRDashboard";
+import { redirect } from "next/navigation";
 
 export default function Home() {
-  return <HRDashboard />;
+  redirect("/login");
 }

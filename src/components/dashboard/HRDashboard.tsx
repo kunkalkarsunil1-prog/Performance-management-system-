@@ -254,6 +254,30 @@ export function HRDashboard() {
           </div>
         )}
       </section>
+
+      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+          System settings
+        </h3>
+        <div className="mt-4 grid grid-cols-3 gap-4 text-sm">
+          <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
+            <p className="text-slate-500">Active cycle</p>
+            <p className="mt-1 font-medium text-slate-900">
+              Q3 2026 Appraisal Cycle
+            </p>
+          </div>
+          <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
+            <p className="text-slate-500">Reminder cadence</p>
+            <p className="mt-1 font-medium text-slate-900">Weekly (demo)</p>
+          </div>
+          <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
+            <p className="text-slate-500">Directory source</p>
+            <p className="mt-1 font-medium text-slate-900">
+              Local mock (20 employees)
+            </p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
