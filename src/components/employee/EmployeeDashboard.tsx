@@ -55,7 +55,7 @@ export function EmployeeDashboard({
     : undefined;
 
   return (
-    <div className="flex min-h-screen min-w-[1280px] bg-slate-100">
+    <div className="flex min-h-screen bg-slate-100">
       <aside className="flex w-72 shrink-0 flex-col border-r border-slate-800 bg-slate-900 text-slate-200">
         <div className="border-b border-slate-800 px-4 py-5">
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">

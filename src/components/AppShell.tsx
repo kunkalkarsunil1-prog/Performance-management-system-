@@ -29,7 +29,7 @@ export function AppShell({
   const pathname = usePathname();
 
   return (
-    <div className="flex min-h-screen min-w-[1280px] bg-slate-100">
+    <div className="flex min-h-screen bg-slate-100">
       <aside className="flex w-60 shrink-0 flex-col bg-slate-900 text-slate-200">
         <div className="border-b border-slate-800 px-5 py-6">
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
